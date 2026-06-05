@@ -1,0 +1,7 @@
+// Optional Gradle-based packaging path. The primary, recommended flow uses
+// cargo-apk / xbuild (see README) and does NOT require Gradle at all.
+//
+// This stub exists only if you later wrap the Rust cdylib in a Gradle module
+// for Store/Horizon submission, which expects a Gradle project layout.
+rootProject.name = "quest-tuner"
+include ":app"

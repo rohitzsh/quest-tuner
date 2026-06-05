@@ -1,0 +1,43 @@
+[package]
+name = "app-main"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "quest_tuner"
+crate-type = ["cdylib"]
+
+[dependencies]
+quest-core = { workspace = true }
+quest-ui = { workspace = true }
+quest-android = { workspace = true }
+quest-telemetry = { workspace = true }
+tracing = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = { workspace = true }
+winit = { workspace = true }
+softbuffer = { workspace = true }
+raw-window-handle = { workspace = true }
+
+# `cargo apk build -p app-main` reads this to synthesise the manifest and APK.
+# This is the recommended, Gradle-free packaging path for the Rust-only build.
+[package.metadata.android]
+package = "com.example.questtuner"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 29
+target_sdk_version = 32
+
+[package.metadata.android.application]
+label = "Quest Tuner"
+
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.MAIN"]
+categories = [
+    "android.intent.category.LAUNCHER",
+    "com.oculus.intent.category.2D",
+]

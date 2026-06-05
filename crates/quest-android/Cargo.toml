@@ -1,0 +1,16 @@
+[package]
+name = "quest-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quest-exec-api = { workspace = true }
+tracing = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { workspace = true }
+ndk = { workspace = true }
+ndk-context = { workspace = true }
+anyhow = { workspace = true }

@@ -1,0 +1,13 @@
+[package]
+name = "quest-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quest-core = { workspace = true }
+quest-profiles = { workspace = true }
+quest-telemetry = { workspace = true }
+tracing = { workspace = true }
+once_cell = { workspace = true }

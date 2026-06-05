@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NativeActivity manifest for the Rust-only Quest tuner.
+
+  There is no Kotlin/Java business logic: `android.app.NativeActivity` loads the
+  Rust `cdylib` named below (libquest_tuner.so, set via the `android.app.lib_name`
+  meta-data) which exports `android_main`.
+
+  Tooling note: cargo-apk / xbuild synthesise a manifest of their own from
+  Cargo metadata. This file documents the intended final manifest and is the
+  reference if you switch to a Gradle-based packaging flow.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.questtuner"
+    android:versionCode="1"
+    android:versionName="0.1.0">
+
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="32" />
+
+    <!-- Quest runs Android; this utility is a flat 2D panel, not a VR scene,
+         so it does NOT declare the immersive/VR intent categories. -->
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+
+    <application
+        android:label="Quest Tuner"
+        android:hasCode="false"
+        android:allowBackup="true">
+
+        <activity
+            android:name="android.app.NativeActivity"
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|density|uiMode"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape">
+
+            <!-- Name of the Rust cdylib (libquest_tuner.so) exporting android_main. -->
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="quest_tuner" />
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- Make it appear in the Quest 2D app launcher. -->
+                <category android:name="com.oculus.intent.category.2D" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

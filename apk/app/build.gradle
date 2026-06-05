@@ -1,0 +1,39 @@
+// Minimal Android wrapper that packages the prebuilt Rust cdylib only.
+//
+// This module contains NO Kotlin/Java source. It expects the Rust build to
+// have produced libquest_tuner.so per ABI (built via cargo-ndk / cargo-apk)
+// and placed under src/main/jniLibs/<abi>/. Quest 3 is arm64-v8a.
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.example.questtuner"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.questtuner"
+        minSdk 29
+        targetSdk 32
+        versionCode 1
+        versionName "0.1.0"
+        ndk {
+            // Quest 3 is 64-bit ARM only.
+            abiFilters "arm64-v8a"
+        }
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile "../AndroidManifest.xml"
+            // libquest_tuner.so is staged here by the Rust build step.
+            jniLibs.srcDirs = ["src/main/jniLibs"]
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
