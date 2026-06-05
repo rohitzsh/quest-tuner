@@ -17,5 +17,5 @@ pub const MARGIN: i32 = 40;
 pub const TITLE_SCALE: i32 = 6;
 pub const BODY_SCALE: i32 = 3;
 pub const ITEM_SCALE: i32 = 4;
-pub const ITEM_HEIGHT: i32 = 64;
-pub const ITEM_GAP: i32 = 12;
+pub const ITEM_HEIGHT: i32 = 52;
+pub const ITEM_GAP: i32 = 8;

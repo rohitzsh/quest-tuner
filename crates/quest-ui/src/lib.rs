@@ -204,7 +204,7 @@ impl AppState {
 
         let mut lines = vec![
             BodyLine::dim(format!("Mode: {}   Profile: {}", cap.label(), profile)),
-            BodyLine::normal("─── Current device values ───"),
+            BodyLine::dim("--- Current device values ---"),
         ];
 
         for def in PROP_DEFS {
@@ -253,7 +253,7 @@ impl AppState {
         let mut lines = vec![
             BodyLine::dim(format!("Version: {APP_VERSION}   Backend: {}", self.executor.backend_id())),
             BodyLine::normal(format!("Capability: {}", self.device.capability.label())),
-            BodyLine::normal("─── All property values ───"),
+            BodyLine::dim("--- All property values ---"),
         ];
         for def in PROP_DEFS {
             let val = self.device.display_value(def.name);

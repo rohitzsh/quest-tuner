@@ -26,20 +26,36 @@ pub fn draw(vm: &ViewModel, buffer: &mut [u32], width: usize, height: usize) {
     let title_bottom = m + GLYPH_H as i32 * theme::TITLE_SCALE + 14;
     fb.fill_rect(m, title_bottom, w - 2 * m, 3, theme::ACCENT);
 
-    // Body lines.
+    // Compute where the menu starts so we can clip body lines above it.
+    let menu_rects = item_layout(vm.items.len(), width, height);
+    let menu_top = menu_rects
+        .first()
+        .map(|(_, (_, ry, _, _))| *ry)
+        .unwrap_or(h);
+    let body_bottom = menu_top - 16; // 16px gap between body and menu
+
+    // Separator just above the menu.
+    if !vm.items.is_empty() {
+        fb.fill_rect(m, menu_top - 8, w - 2 * m, 1, theme::DISABLED);
+    }
+
+    // Body lines — word-wrapped and clipped to stay above the menu.
+    let max_body_px = w - 2 * m;
     let mut y = title_bottom + 22;
-    let line_h = GLYPH_H as i32 * theme::BODY_SCALE + 12;
-    for line in &vm.body {
-        if y > h - m {
-            break;
+    let line_h = GLYPH_H as i32 * theme::BODY_SCALE + 10;
+    'body: for line in &vm.body {
+        let color = style_color(line.style);
+        for wrapped in wrap_text(&line.text, max_body_px, theme::BODY_SCALE) {
+            if y + GLYPH_H as i32 * theme::BODY_SCALE > body_bottom {
+                break 'body;
+            }
+            fb.text(&wrapped, m, y, theme::BODY_SCALE, color);
+            y += line_h;
         }
-        fb.text(&line.text, m, y, theme::BODY_SCALE, style_color(line.style));
-        y += line_h;
     }
 
     // Menu items, bottom-anchored. Focused item gets a filled panel + bar.
-    let _ = y; // body height no longer constrains item layout
-    for (i, rect) in item_layout(vm.items.len(), width, height) {
+    for (i, rect) in menu_rects {
         let item = &vm.items[i];
         let focused = i == vm.focus;
         let (rx, ry, rw, rh) = rect;
@@ -86,6 +102,52 @@ pub(crate) fn hit_test(count: usize, px: i32, py: i32, width: usize, height: usi
         }
     }
     None
+}
+
+/// Split `text` into lines that each fit within `max_px` at the given scale.
+/// Breaks on spaces; a word longer than the line width is left on its own line
+/// (the renderer will just clip it rather than panic).
+fn wrap_text(text: &str, max_px: i32, scale: i32) -> Vec<String> {
+    let char_w = (GLYPH_W as i32 + 1) * scale;
+    let max_chars = (max_px / char_w).max(1) as usize;
+
+    if text.chars().count() <= max_chars {
+        return vec![text.to_string()];
+    }
+
+    // Detect a leading indent (spaces/`!`/`  `) so wrapped continuations align.
+    let indent: String = text
+        .chars()
+        .take_while(|c| *c == ' ')
+        .map(|_| ' ')
+        .collect();
+
+    let mut lines: Vec<String> = Vec::new();
+    let mut current = String::new();
+
+    for word in text.split_whitespace() {
+        if current.is_empty() {
+            // First word of a line: include indent on the very first line only.
+            if lines.is_empty() {
+                current = format!("{}{}", indent, word);
+            } else {
+                current = format!("{}{}", indent, word);
+            }
+        } else if current.chars().count() + 1 + word.chars().count() <= max_chars {
+            current.push(' ');
+            current.push_str(word);
+        } else {
+            lines.push(current.clone());
+            current = format!("{}{}", indent, word);
+        }
+    }
+    if !current.is_empty() {
+        lines.push(current);
+    }
+    if lines.is_empty() {
+        lines.push(text.to_string());
+    }
+    lines
 }
 
 fn style_color(style: LineStyle) -> u32 {

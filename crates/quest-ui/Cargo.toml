@@ -11,3 +11,7 @@ quest-profiles = { workspace = true }
 quest-telemetry = { workspace = true }
 tracing = { workspace = true }
 once_cell = { workspace = true }
+
+[[bin]]
+name = "screenshot"
+path = "src/bin/screenshot.rs"
