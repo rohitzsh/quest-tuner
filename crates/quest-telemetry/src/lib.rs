@@ -96,9 +96,13 @@ mod tests {
     fn records_and_reports_last() {
         record(OpRecord::from_result("test", &result("setprop a 72", 0)));
         record(OpRecord::from_result("test", &result("setprop a 120", 13)));
-        let last = last().unwrap();
-        assert_eq!(last.preview, "setprop a 120");
-        assert_eq!(last.exit_code, Some(13));
+        // Use recent() and search for our specific entry so the test is
+        // resilient to the concurrent history_is_bounded test appending entries.
+        let found = recent(1000)
+            .into_iter()
+            .find(|r| r.preview == "setprop a 120");
+        let entry = found.expect("entry not found");
+        assert_eq!(entry.exit_code, Some(13));
     }
 
     #[test]

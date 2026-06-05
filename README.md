@@ -21,8 +21,8 @@ All 10 are read on startup and shown on the Home and Diagnostics screens.
 | Property | Values | Default | Notes |
 |---|---|---|---|
 | `debug.oculus.refreshRate` | 72 / 90 / 120 | 72 | Display refresh rate |
-| `debug.oculus.textureWidth` | 1024 – 2064 px | 1440 | Eye-buffer width |
-| `debug.oculus.textureHeight` | 1120 – 2272 px | 1584 | Eye-buffer height (optimal ≈ 1.1× width) |
+| `debug.oculus.textureWidth` | any integer (no official min/max) | 1680 (Q3/3S), 1440 (Q2/Pro) | Per-eye buffer width |
+| `debug.oculus.textureHeight` | any integer (no official min/max) | 1760 (Q3/3S), 1584 (Q2/Pro) | Per-eye buffer height (≈ 1.05× width) |
 | `debug.oculus.cpuLevel` | 0 – 5 | 2 | CPU performance level |
 | `debug.oculus.gpuLevel` | 0 – 5 | 2 | GPU performance level |
 | `debug.oculus.foveation.level` | 0 – 4 | 2 | Fixed foveated rendering (0 = off, 4 = high) |
@@ -36,7 +36,7 @@ All 10 are read on startup and shown on the Home and Diagnostics screens.
 | Profile | Refresh | Resolution | CPU/GPU | Foveation | Use case |
 |---|---|---|---|---|---|
 | Battery | 72 Hz | 1280 × 1408 | 1 / 1 | 3, dynamic | Maximum battery life |
-| Balanced | 90 Hz | 1440 × 1584 | 2 / 2 | 2, dynamic | Safe default |
+| Balanced | 90 Hz | 1680 × 1760 | 2 / 2 | 2, dynamic | Quest 3 native default |
 | Performance | 120 Hz | 1440 × 1584 | 4 / 4 | 2, dynamic | High refresh (may fail on standard APK) |
 | Quality | 90 Hz | 1632 × 1792 | 3 / 3 | off | Sharp visuals, no foveation |
 | Custom | user-set | user-set | user-set | user-set | Edit individual props |

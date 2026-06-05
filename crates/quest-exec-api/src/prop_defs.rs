@@ -85,10 +85,12 @@ const FOV_LEVELS: &[&str] = &["0", "1", "2", "3", "4"];
 const TOGGLE: &[&str] = &["0", "1"];
 
 // ── Texture dimension presets ────────────────────────────────────────────────
-// Common eye-buffer widths used on Quest hardware.
-const TEX_WIDTHS: &[&str] = &["1024", "1280", "1440", "1632", "2064"];
-// Heights set to roughly 1.1× the corresponding width for optimal results.
-const TEX_HEIGHTS: &[&str] = &["1120", "1408", "1584", "1792", "2272"];
+// Common eye-buffer widths. Quest 3 / 3S native default: 1680.
+// Quest 2 / Pro native default: 1440. No official min/max documented by Meta.
+const TEX_WIDTHS: &[&str] = &["1024", "1280", "1440", "1680", "1920", "2064"];
+// Heights set to roughly 1.05–1.1× the corresponding width.
+// Quest 3 / 3S native default: 1760. Quest 2 / Pro native default: 1584.
+const TEX_HEIGHTS: &[&str] = &["1120", "1408", "1584", "1760", "2016", "2272"];
 
 /// Every property the app may touch. Validation and UI are derived from this.
 pub const PROP_DEFS: &[PropDef] = &[
@@ -104,7 +106,7 @@ pub const PROP_DEFS: &[PropDef] = &[
         name: "debug.oculus.textureWidth",
         label: "Texture width",
         description: "Eye-buffer texture width override.",
-        default_value: "1440",
+        default_value: "1680",
         unit: "px",
         valid: PropValidValues::IntRange {
             min: 64,
@@ -115,8 +117,8 @@ pub const PROP_DEFS: &[PropDef] = &[
     PropDef {
         name: "debug.oculus.textureHeight",
         label: "Texture height",
-        description: "Eye-buffer texture height (optimal: ~1.1x width).",
-        default_value: "1584",
+        description: "Eye-buffer texture height (optimal: ~1.05x width).",
+        default_value: "1760",
         unit: "px",
         valid: PropValidValues::IntRange {
             min: 64,
