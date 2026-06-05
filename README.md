@@ -41,6 +41,20 @@ All 10 are read on startup and shown on the Home and Diagnostics screens.
 | Quality | 90 Hz | 1632 × 1792 | 3 / 3 | off | Sharp visuals, no foveation |
 | Custom | user-set | user-set | user-set | user-set | Edit individual props |
 
+## Screenshots
+
+| Home (read-only) | Profiles |
+|---|---|
+| ![Home screen showing current prop values](screenshots/01-home.png) | ![Profile picker](screenshots/03-profiles.png) |
+
+| Apply (companion mode) | Apply (privileged) |
+|---|---|
+| ![Apply screen — companion mode, Apply disabled](screenshots/04-apply-companion.png) | ![Apply screen — privileged mode, Apply enabled](screenshots/05-apply-privileged.png) |
+
+| Diagnostics | Help |
+|---|---|
+| ![Diagnostics screen](screenshots/06-diagnostics.png) | ![Help screen](screenshots/07-help.png) |
+
 ## Workspace layout
 
 ```
