@@ -20,11 +20,11 @@ All 10 are read on startup and shown on the Home and Diagnostics screens.
 
 | Property | Values | Default | Notes |
 |---|---|---|---|
-| `debug.oculus.refreshRate` | 72 / 90 / 120 | 72 | Display refresh rate |
+| `debug.oculus.refreshRate` | 72 / 80 / 90 / 120 | 72 | Display refresh rate (80 Hz is Quest 3 / 3S only) |
 | `debug.oculus.textureWidth` | any integer (no official min/max) | 1680 (Q3/3S), 1440 (Q2/Pro) | Per-eye buffer width |
 | `debug.oculus.textureHeight` | any integer (no official min/max) | 1760 (Q3/3S), 1584 (Q2/Pro) | Per-eye buffer height (≈ 1.05× width) |
-| `debug.oculus.cpuLevel` | 0 – 5 | 2 | CPU performance level |
-| `debug.oculus.gpuLevel` | 0 – 5 | 2 | GPU performance level |
+| `debug.oculus.cpuLevel` | 0 – 6 | 2 | CPU level; levels 4+ require passthrough off; 5–6 need boost mode |
+| `debug.oculus.gpuLevel` | 0 – 5 | 2 | GPU level; levels 3+ require passthrough off |
 | `debug.oculus.foveation.level` | 0 – 4 | 2 | Fixed foveated rendering (0 = off, 4 = high) |
 | `debug.oculus.foveation.dynamic` | 0 / 1 | 1 | Dynamic foveated rendering |
 | `debug.oculus.experimentalEnabled` | 0 / 1 | 0 | Experimental Quest features |

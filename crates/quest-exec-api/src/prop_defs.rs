@@ -73,10 +73,14 @@ impl PropDef {
 }
 
 // ── Refresh-rate presets ──────────────────────────────────────────────────────
-const REFRESH_VALUES: &[&str] = &["72", "90", "120"];
+// Quest 3 / 3S supports 72, 80, 90, 120. Quest 2 supports 72, 90, 120.
+const REFRESH_VALUES: &[&str] = &["72", "80", "90", "120"];
 
 // ── CPU / GPU level presets ──────────────────────────────────────────────────
-const PERF_LEVELS: &[&str] = &["0", "1", "2", "3", "4", "5"];
+// Quest 3: CPU 0-6 (levels 4+ need passthrough off; 5-6 need boost mode).
+//          GPU 0-5 (levels 3+ need passthrough off; 5 needs dynamic res or trading).
+const CPU_LEVELS: &[&str] = &["0", "1", "2", "3", "4", "5", "6"];
+const GPU_LEVELS: &[&str] = &["0", "1", "2", "3", "4", "5"];
 
 // ── Foveation level presets ──────────────────────────────────────────────────
 const FOV_LEVELS: &[&str] = &["0", "1", "2", "3", "4"];
@@ -129,18 +133,18 @@ pub const PROP_DEFS: &[PropDef] = &[
     PropDef {
         name: "debug.oculus.cpuLevel",
         label: "CPU level",
-        description: "CPU performance level (0 = slowest, 5 = fastest).",
+        description: "CPU performance level (0-6 on Quest 3; levels 4+ require passthrough off).",
         default_value: "2",
         unit: "",
-        valid: PropValidValues::OneOf(PERF_LEVELS),
+        valid: PropValidValues::OneOf(CPU_LEVELS),
     },
     PropDef {
         name: "debug.oculus.gpuLevel",
         label: "GPU level",
-        description: "GPU performance level (0 = slowest, 5 = fastest).",
+        description: "GPU performance level (0-5 on Quest 3; levels 3+ require passthrough off).",
         default_value: "2",
         unit: "",
-        valid: PropValidValues::OneOf(PERF_LEVELS),
+        valid: PropValidValues::OneOf(GPU_LEVELS),
     },
     PropDef {
         name: "debug.oculus.foveation.level",

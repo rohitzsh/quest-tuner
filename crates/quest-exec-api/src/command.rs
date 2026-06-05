@@ -162,9 +162,10 @@ mod tests {
 
     #[test]
     fn rejects_out_of_range_perf_level() {
+        // CPU max is 6 on Quest 3; 7 is always invalid.
         let cmd = PlannedCommand::SetProp {
             name: "debug.oculus.cpuLevel".into(),
-            value: "6".into(),
+            value: "7".into(),
         };
         assert!(matches!(cmd.validate(), Err(ExecError::ValueNotAllowed { .. })));
     }
