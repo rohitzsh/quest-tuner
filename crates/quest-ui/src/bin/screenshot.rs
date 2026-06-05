@@ -1,14 +1,10 @@
 //! Renders every screen to a PNG file in `screenshots/`.
 //! Run with: cargo run -p quest-ui --bin screenshot
 
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use quest_core::{
-    ApplyOutcome, ApplyPlan, ApplyResult, Capability, CommandExecutor, CommandResult, DeviceState,
-    ExecError, PlannedCommand, PropOverride, RefreshRate, PROP_DEFS,
-};
-use quest_ui::{AppState, Screen};
+use quest_core::{Capability, CommandExecutor, CommandResult, ExecError, PlannedCommand};
+use quest_ui::AppState;
 
 // ── fake executor that returns realistic values ──────────────────────────────
 
@@ -26,8 +22,8 @@ impl CommandExecutor for DemoExec {
     fn read_prop(&self, name: &str) -> Result<Option<String>, ExecError> {
         let vals: &[(&str, &str)] = &[
             ("debug.oculus.refreshRate", "90"),
-            ("debug.oculus.textureWidth", "1440"),
-            ("debug.oculus.textureHeight", "1584"),
+            ("debug.oculus.textureWidth", "1680"),
+            ("debug.oculus.textureHeight", "1760"),
             ("debug.oculus.cpuLevel", "2"),
             ("debug.oculus.gpuLevel", "2"),
             ("debug.oculus.foveation.level", "2"),
@@ -54,7 +50,6 @@ impl CommandExecutor for DemoExec {
 // ── PNG writer (no external deps — raw DEFLATE-free PNG using no-compression) ─
 
 fn write_png(path: &Path, pixels: &[u32], w: usize, h: usize) {
-    use std::io::Write;
     // Convert ARGB u32 to RGB bytes.
     let mut rgb = Vec::with_capacity(w * h * 3);
     for &p in pixels {
