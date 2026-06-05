@@ -12,7 +12,7 @@ mod refresh;
 mod safety;
 mod state;
 
-pub use plan::{ApplyOutcome, ApplyPlan, ApplyResult, UserWarning};
+pub use plan::{ApplyOutcome, ApplyPlan, ApplyResult, PropOverride, UserWarning};
 pub use refresh::RefreshRate;
 pub use safety::{validate_plan, SafetyError};
 pub use state::DeviceState;
@@ -20,6 +20,7 @@ pub use state::DeviceState;
 // Re-export the shared execution vocabulary so downstream crates can depend on
 // `quest-core` alone for the common types.
 pub use quest_exec_api::{
-    Capability, CapabilityFlags, CommandClass, CommandExecutor, CommandResult, ExecError,
-    PlannedCommand, ALLOWED_PROPS, ALLOWED_REFRESH_VALUES,
+    allowed_prop_names, prop_def, Capability, CapabilityFlags, CommandClass, CommandExecutor,
+    CommandResult, ExecError, PlannedCommand, PropDef, PropValidValues, ALLOWED_PROPS,
+    ALLOWED_REFRESH_VALUES, PROP_DEFS,
 };

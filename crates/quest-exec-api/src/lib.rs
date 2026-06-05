@@ -15,6 +15,7 @@ mod backends;
 mod capability;
 mod command;
 mod error;
+pub mod prop_defs;
 
 pub use backends::{BridgeExecutor, NoopExecutor, ProcessExecExecutor};
 pub use capability::{Capability, CapabilityFlags};
@@ -22,6 +23,7 @@ pub use command::{
     CommandClass, CommandResult, PlannedCommand, ALLOWED_PROPS, ALLOWED_REFRESH_VALUES,
 };
 pub use error::ExecError;
+pub use prop_defs::{PropDef, PropValidValues, PROP_DEFS, allowed_prop_names, prop_def};
 
 /// The single abstraction the rest of the app talks to.
 ///

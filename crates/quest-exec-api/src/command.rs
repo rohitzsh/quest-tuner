@@ -1,19 +1,28 @@
 use serde::{Deserialize, Serialize};
 
 use crate::error::ExecError;
+use crate::prop_defs::{allowed_prop_names, prop_def};
 
-/// The only property the v1 allowlist permits writing.
-///
-/// Community references show `debug.oculus.refreshRate` as the known
-/// refresh-rate override; Meta documents Quest property changes via
-/// `setprop` over ADB shell.
-pub const ALLOWED_PROPS: &[&str] = &["debug.oculus.refreshRate"];
+/// Kept for callers that only need to iterate names; prefer [`prop_def`] or
+/// [`PROP_DEFS`] for validation and UI metadata.
+pub const ALLOWED_PROPS: &[&str] = &[
+    "debug.oculus.refreshRate",
+    "debug.oculus.textureWidth",
+    "debug.oculus.textureHeight",
+    "debug.oculus.cpuLevel",
+    "debug.oculus.gpuLevel",
+    "debug.oculus.foveation.level",
+    "debug.oculus.foveation.dynamic",
+    "debug.oculus.experimentalEnabled",
+    "debug.oculus.forceChroma",
+    "debug.oculus.guardian_pause",
+];
 
-/// The only refresh-rate values v1 will write.
+/// Legacy constant — refresh-rate values only. Use [`prop_def`] for other props.
 pub const ALLOWED_REFRESH_VALUES: &[u32] = &[72, 90, 120];
 
-/// Structured command model. There is intentionally no "run arbitrary string"
-/// variant — every executable action is one of these typed shapes.
+/// Structured command model. No "run arbitrary string" variant — every
+/// executable action is one of these typed shapes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PlannedCommand {
     GetProp { name: String },
@@ -35,16 +44,13 @@ impl PlannedCommand {
         }
     }
 
-    /// The property name this command targets.
     pub fn prop_name(&self) -> &str {
         match self {
             PlannedCommand::GetProp { name } | PlannedCommand::SetProp { name, .. } => name,
         }
     }
 
-    /// A human-readable, non-executable preview of the action.
-    ///
-    /// This is for display only; backends never build a command from this text.
+    /// Non-executable preview for the confirmation screen.
     pub fn preview(&self) -> String {
         match self {
             PlannedCommand::GetProp { name } => format!("getprop {name}"),
@@ -52,23 +58,25 @@ impl PlannedCommand {
         }
     }
 
-    /// Validate this command against the allowlist and value rules.
+    /// Validate against the allowlist and per-property value rules.
     ///
-    /// Every backend MUST call this before doing anything. It is the single
-    /// chokepoint that enforces the safety rules from the spec.
+    /// Every backend MUST call this. It is the single chokepoint for all
+    /// safety rules — no raw user input ever reaches here, but defence in depth
+    /// means we check anyway.
     pub fn validate(&self) -> Result<(), ExecError> {
         let name = self.prop_name();
-        if !ALLOWED_PROPS.contains(&name) {
-            return Err(ExecError::PropNotAllowed {
-                name: name.to_string(),
-            });
+
+        // 1. Name must be in the allowlist (checked both against the static
+        //    slice AND against PROP_DEFS so the two can't diverge silently).
+        if !allowed_prop_names().any(|n| n == name) {
+            return Err(ExecError::PropNotAllowed { name: name.to_string() });
         }
+
+        // 2. For writes, validate the value via the PropDef rule.
         if let PlannedCommand::SetProp { value, .. } = self {
-            let parsed: u32 = value
-                .parse()
-                .map_err(|_| ExecError::ValueNotAllowed { value: value.clone() })?;
-            if !ALLOWED_REFRESH_VALUES.contains(&parsed) {
-                return Err(ExecError::ValueNotAllowed { value: value.clone() });
+            match prop_def(name) {
+                Some(def) if def.validate_value(value) => {}
+                _ => return Err(ExecError::ValueNotAllowed { value: value.clone() }),
             }
         }
         Ok(())
@@ -95,6 +103,7 @@ impl CommandResult {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::prop_defs::PROP_DEFS;
 
     #[test]
     fn rejects_unknown_prop() {
@@ -106,7 +115,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_unknown_value() {
+    fn rejects_unknown_refresh_value() {
         let cmd = PlannedCommand::SetProp {
             name: "debug.oculus.refreshRate".into(),
             value: "144".into(),
@@ -115,7 +124,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_non_numeric_value() {
+    fn rejects_injection_attempt() {
         let cmd = PlannedCommand::SetProp {
             name: "debug.oculus.refreshRate".into(),
             value: "120; rm -rf /".into(),
@@ -124,22 +133,78 @@ mod tests {
     }
 
     #[test]
-    fn accepts_allowlisted_write() {
-        for v in ALLOWED_REFRESH_VALUES {
+    fn accepts_all_prop_defaults() {
+        // Every default value in the catalogue must pass validation.
+        for def in PROP_DEFS {
             let cmd = PlannedCommand::SetProp {
-                name: "debug.oculus.refreshRate".into(),
-                value: v.to_string(),
+                name: def.name.into(),
+                value: def.default_value.into(),
             };
-            assert!(cmd.validate().is_ok());
+            assert!(
+                cmd.validate().is_ok(),
+                "default for '{}' = '{}' failed validation",
+                def.name,
+                def.default_value
+            );
         }
     }
 
     #[test]
-    fn accepts_allowlisted_read() {
-        let cmd = PlannedCommand::GetProp {
-            name: "debug.oculus.refreshRate".into(),
+    fn accepts_valid_perf_levels() {
+        for v in &["0", "1", "2", "3", "4", "5"] {
+            let cmd = PlannedCommand::SetProp {
+                name: "debug.oculus.cpuLevel".into(),
+                value: v.to_string(),
+            };
+            assert!(cmd.validate().is_ok(), "cpuLevel {v} should be valid");
+        }
+    }
+
+    #[test]
+    fn rejects_out_of_range_perf_level() {
+        let cmd = PlannedCommand::SetProp {
+            name: "debug.oculus.cpuLevel".into(),
+            value: "6".into(),
         };
-        assert!(cmd.validate().is_ok());
-        assert_eq!(cmd.preview(), "getprop debug.oculus.refreshRate");
+        assert!(matches!(cmd.validate(), Err(ExecError::ValueNotAllowed { .. })));
+    }
+
+    #[test]
+    fn accepts_texture_preset_widths() {
+        for v in &["1024", "1280", "1440", "1632", "2064"] {
+            let cmd = PlannedCommand::SetProp {
+                name: "debug.oculus.textureWidth".into(),
+                value: v.to_string(),
+            };
+            assert!(cmd.validate().is_ok(), "textureWidth {v} should be valid");
+        }
+    }
+
+    #[test]
+    fn rejects_texture_width_out_of_range() {
+        let cmd = PlannedCommand::SetProp {
+            name: "debug.oculus.textureWidth".into(),
+            value: "63".into(), // below min
+        };
+        assert!(matches!(cmd.validate(), Err(ExecError::ValueNotAllowed { .. })));
+    }
+
+    #[test]
+    fn read_is_always_valid_for_allowed_props() {
+        for name in ALLOWED_PROPS {
+            let cmd = PlannedCommand::GetProp { name: name.to_string() };
+            assert!(cmd.validate().is_ok(), "read of {name} should be valid");
+        }
+    }
+
+    #[test]
+    fn allowed_props_matches_prop_defs() {
+        // Catch any drift between the two lists.
+        for name in ALLOWED_PROPS {
+            assert!(
+                crate::prop_defs::prop_def(name).is_some(),
+                "ALLOWED_PROPS contains '{name}' but PROP_DEFS has no entry for it"
+            );
+        }
     }
 }

@@ -1,8 +1,6 @@
 //! Screen identity, focusable-item actions, and the render-ready view model.
 
-use quest_core::RefreshRate;
-
-/// The five MVP screens.
+/// The MVP screens.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
     Home,
@@ -10,6 +8,8 @@ pub enum Screen {
     Apply,
     Diagnostics,
     Help,
+    /// Inline value picker for a single property (index into `PROP_DEFS`).
+    EditProp { prop_index: usize },
 }
 
 impl Screen {
@@ -20,30 +20,24 @@ impl Screen {
             Screen::Apply => "APPLY",
             Screen::Diagnostics => "DIAGNOSTICS",
             Screen::Help => "HELP",
+            Screen::EditProp { .. } => "EDIT PROPERTY",
         }
     }
 }
 
-/// What activating a focused item does. Kept separate from the visible label so
-/// input handling is data-driven and testable.
+/// What activating a focused item does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
-    /// Navigate to another screen.
     Go(Screen),
-    /// Select a built-in profile by store index, then preview its plan.
     SelectProfile(usize),
-    /// Cycle the "Custom" profile's rate among the supported values.
-    CycleCustomRate,
-    /// Run the currently previewed apply plan.
     ConfirmApply,
-    /// Re-read the current property value.
     RefreshRead,
-    /// Go back to Home.
     Back,
+    /// Set a property to a specific value from the EditProp picker.
+    SetPropValue { prop_index: usize, value: String },
 }
 
-/// A focusable menu item: a label, the action it fires, and whether it is
-/// currently enabled (disabled items render dimmed and are skipped by focus).
+/// A focusable menu item.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MenuItem {
     pub label: String,
@@ -53,23 +47,14 @@ pub struct MenuItem {
 
 impl MenuItem {
     pub fn new(label: impl Into<String>, action: Action) -> Self {
-        Self {
-            label: label.into(),
-            action,
-            enabled: true,
-        }
+        Self { label: label.into(), action, enabled: true }
     }
-
     pub fn disabled(label: impl Into<String>, action: Action) -> Self {
-        Self {
-            label: label.into(),
-            action,
-            enabled: false,
-        }
+        Self { label: label.into(), action, enabled: false }
     }
 }
 
-/// A non-interactive body line with a semantic style for colouring.
+/// A non-interactive body line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BodyLine {
     pub text: String,
@@ -86,37 +71,18 @@ pub enum LineStyle {
 }
 
 impl BodyLine {
-    pub fn normal(t: impl Into<String>) -> Self {
-        Self { text: t.into(), style: LineStyle::Normal }
-    }
-    pub fn dim(t: impl Into<String>) -> Self {
-        Self { text: t.into(), style: LineStyle::Dim }
-    }
-    pub fn ok(t: impl Into<String>) -> Self {
-        Self { text: t.into(), style: LineStyle::Ok }
-    }
-    pub fn warn(t: impl Into<String>) -> Self {
-        Self { text: t.into(), style: LineStyle::Warn }
-    }
-    pub fn accent(t: impl Into<String>) -> Self {
-        Self { text: t.into(), style: LineStyle::Accent }
-    }
+    pub fn normal(t: impl Into<String>) -> Self { Self { text: t.into(), style: LineStyle::Normal } }
+    pub fn dim(t: impl Into<String>) -> Self { Self { text: t.into(), style: LineStyle::Dim } }
+    pub fn ok(t: impl Into<String>) -> Self { Self { text: t.into(), style: LineStyle::Ok } }
+    pub fn warn(t: impl Into<String>) -> Self { Self { text: t.into(), style: LineStyle::Warn } }
+    pub fn accent(t: impl Into<String>) -> Self { Self { text: t.into(), style: LineStyle::Accent } }
 }
 
-/// Everything the renderer needs for one frame, with no pixel knowledge. The
-/// UI builds this; tests assert on it directly without rendering.
+/// Everything the renderer needs for one frame.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ViewModel {
     pub title: String,
     pub body: Vec<BodyLine>,
     pub items: Vec<MenuItem>,
     pub focus: usize,
-}
-
-/// Helper for labelling a rate in menus.
-pub(crate) fn rate_label(rate: Option<RefreshRate>) -> String {
-    match rate {
-        Some(r) => r.label().to_string(),
-        None => "— not set —".to_string(),
-    }
 }
